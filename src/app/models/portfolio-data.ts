@@ -50,7 +50,7 @@ Under the hood, a scene manager drives a non-blocking animation loop with priori
   "title": "NFC Smart Home Entry System",
   "category": "IoT & Home Automation",
   "description": "A custom hardware and software solution using a Raspberry Pi and PN532 NFC reader to securely arm and disarm a UniFi Dream Machine Pro alarm system, complete with a responsive Flask dashboard for real-time tag management.",
-  "image": "/assets/projects/nfc-manager.jpg",
+  "image": "app/images/portfolio/nfc-manager.svg",
   "tags": [
     "Raspberry Pi",
     "Python",
