@@ -8,6 +8,21 @@ import {
 
 export const PORTFOLIO_PROJECTS: Project[] = [
   {
+  id: 'laezy-dashboard',
+  title: 'Laezy Dashboard',
+  category: 'Full Stack',
+  description:
+    'A self-hosted control room for my Raspberry Pis and the websites they host: health at a glance, one-press deploys and fixes from my phone, with a small AI model running on the Pi itself.',
+  image: "app/images/portfolio/laezy-dashboard.svg",
+  tags: ['Angular', 'TypeScript', 'Python', 'Flask', 'Raspberry Pi', 'Linux', 'Apache', 'Ollama', 'Local AI', 'PWA'],
+  link: 'https://laezydashboard.com/about',
+  details:
+    'Laezy Dashboard runs on one of my Raspberry Pis and manages the others over SSH. Each Pi shows its temperature, load, memory, disk and services, and I can restart services, install updates or open a terminal in the browser. ' +
+    'Websites deploy with one press, keep earlier versions for instant rollback, and get HTTPS certificates automatically. A log explorer searches and charts each site\'s traffic and errors, Splunk-style. ' +
+    'A small language model (Qwen 3.5 through Ollama) runs locally on the Pi. It explains failed deploys, sums up visitors and writes a morning summary. When something breaks, it suggests a fix from a fixed list of safe actions, and nothing runs until I approve it. ' +
+    'Angular 22 front end installable as an app, Flask API behind Apache, and sign-in with a password plus an authenticator code.',
+},
+  {
     id: "led-matrix-dashboard",
     title: "Smart LED Matrix Dashboard",
     category: "IoT & Embedded",
