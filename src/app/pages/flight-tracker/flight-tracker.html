@@ -137,14 +137,44 @@
               </dl>
             }
 
+            @if (f.status === 'not_found') {
+              <p class="flight-card__note">
+                Not transmitting right now. It may not have taken off yet, may have landed, or may be out of range of
+                the receivers.
+                @if (f.lookedFor) { Looked for {{ f.lookedFor }}. }
+              </p>
+            }
+
+            @if (editing === f.key) {
+              <form class="callsign-form" (ngSubmit)="saveCallsign(f)">
+                <label class="callsign-form__label" [attr.for]="'cs-' + f.key">
+                  Radio callsign, as FlightAware or Flightradar24 shows it (for example QTR70E)
+                </label>
+                <div class="callsign-form__row">
+                  <input class="callsign-form__input" [id]="'cs-' + f.key" name="callsign" [(ngModel)]="callsignInput"
+                         autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" />
+                  <button type="submit" class="btn btn--primary btn--sm" [disabled]="savingCallsign || !callsignInput.trim()">
+                    {{ savingCallsign ? 'Saving...' : 'Use it' }}
+                  </button>
+                </div>
+              </form>
+            }
+
             <!-- Footer: aircraft, tail, freshness, unpin -->
             <div class="flight-card__footer">
               <p class="flight-card__meta">
+                @if (f.flyingAs) { <span>Flying as {{ f.flyingAs }}</span> }
                 @if (f.aircraft) { <span>{{ f.aircraft }}</span> }
                 @if (f.tail) { <span>{{ f.tail }}</span> }
                 @if (f.lastSeen) { <span>Updated {{ f.lastSeen }}</span> }
               </p>
 
+              @if (f.status === 'not_found' || f.status === 'not_broadcasting') {
+                <button type="button" class="btn btn--ghost btn--sm" (click)="openCallsign(f)"
+                        [attr.aria-expanded]="editing === f.key">
+                  {{ editing === f.key ? 'Cancel' : 'Set callsign' }}
+                </button>
+              }
               <button
                 type="button"
                 class="btn btn--outline btn--sm flight-card__remove"

@@ -190,6 +190,48 @@ $text-dim: color-mix(in srgb, var(--neutral-color) 70%, transparent);
     font-size: 0.8rem;
     color: $text-dim;
   }
+
+  &__note {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: $text-dim;
+  }
+}
+
+// ---------- Callsign form (when a flight flies under a different radio callsign) ----------
+.callsign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__label {
+    font-size: 0.8rem;
+    color: $text-dim;
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0.6rem;
+    font-family: monospace, monospace;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    color: var(--neutral-color);
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 60%, transparent);
+    border-radius: 6px;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 1px;
+    }
+  }
 }
 
 // ---------- Route ----------

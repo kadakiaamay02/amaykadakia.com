@@ -35,6 +35,7 @@ interface TrackedFlight {
   eta_ts?: number | null;            // Unix seconds, straight-line estimate
   last_seen_ts?: number | null;
   event?: { type: 'departed' | 'landed'; ts: number; detail?: string } | null;
+  looked_for?: string[] | null;      // radio callsigns checked on the last poll
 }
 
 interface Stat {
@@ -65,6 +66,8 @@ export interface FlightView {
   event?: string;          // "Departed from BWI 14 min ago"
   stats: Stat[];
   lastSeen?: string;
+  flyingAs?: string;       // "QTR70E" when the airline flies it under a different radio callsign
+  lookedFor?: string;      // "QTR557 and 11 other callsigns"
 }
 
 interface PinResponse {
@@ -97,7 +100,7 @@ export class FlightTracker implements OnInit {
     airborne: 'Airborne',
     on_ground: 'On the ground',
     not_broadcasting: 'Not broadcasting',
-    not_found: 'Not found',
+    not_found: 'Not seen yet',
     waiting: 'Waiting for data',
     arrived: 'Arrived',
   };
@@ -110,6 +113,9 @@ export class FlightTracker implements OnInit {
   pinned: FlightView[] = [];
   loadingPinned = true;
   removing = new Set<string>(); // flights currently being deleted
+  editing = '';                 // flight whose callsign form is open
+  callsignInput = '';
+  savingCallsign = false;
 
   ngOnInit(): void {
     this.loadPinned();
@@ -179,6 +185,34 @@ export class FlightTracker implements OnInit {
       });
   }
 
+  /** Pin the flight again under a radio callsign the visitor knows (from FlightAware or Flightradar24). */
+  openCallsign(f: FlightView): void {
+    this.editing = this.editing === f.key ? '' : f.key;
+    this.callsignInput = '';
+  }
+
+  saveCallsign(f: FlightView): void {
+    const callsign = this.callsignInput.trim().toUpperCase().replace(/\s+/g, '');
+    if (!callsign) return;
+    this.savingCallsign = true;
+    this.error = '';
+    this.message = '';
+    this.http
+      .post<PinResponse>(`${this.apiUrl}/${encodeURIComponent(f.key)}/pin`, { callsign })
+      .pipe(
+        finalize(() => (this.savingCallsign = false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: () => {
+          this.message = `${f.flight} now looks for callsign ${callsign}.`;
+          this.editing = '';
+          this.loadPinned();
+        },
+        error: err => (this.error = this.errorText(err, `Could not change the callsign for ${f.flight}.`)),
+      });
+  }
+
   // ---------- Formatting ----------
 
   /** Maps tracked_summary() from app.py to what the card shows. */
@@ -228,7 +262,15 @@ export class FlightTracker implements OnInit {
       event: f.event ? this.eventText(f.event) : undefined,
       stats,
       lastSeen: this.relative(f.last_seen_ts),
+      flyingAs: f.callsign && f.callsign.slice(3) !== f.flight.slice(2) ? f.callsign : undefined,
+      lookedFor: this.lookedForText(f.looked_for),
     };
+  }
+
+  private lookedForText(cs?: string[] | null): string | undefined {
+    if (!cs?.length) return undefined;
+    if (cs.length === 1) return cs[0];
+    return `${cs[0]} and ${cs.length - 1} other callsign${cs.length > 2 ? 's' : ''}`;
   }
 
   readonly phaseLabels: Record<string, string> = {
